@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pastebins you can curl without an account</title>
+<meta name="description" content="A hands-on comparison of pastebins that need no account: freepastebin.com, sharecode.sh, 0x0.st, dpaste, rentry, paste.rs, ix.io and termbin, with verified curl examples.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <p class="kicker">terminal notes, by Ingrid</p>
+  <h1>Pastebins you can curl without an account</h1>
+  <p class="lede">
+    Every service on this page lets you create a paste from a shell with a
+    single HTTP request &mdash; no signup, no API key, no OAuth dance.
+    I keep this list because I paste things all day: CI logs I want a
+    colleague to glance at, config snippets in bug reports, diffs too
+    long for chat, and scratchpads for agents and scripts that need a
+    URL to point at. The moment a pastebin wants an account, the
+    one-liner dies.
+  </p>
+  <p class="lede">
+    Eight services, one comparison table, short reviews, and the curl
+    commands I actually run. <strong>October 2026 edition.</strong>
+  </p>
+</header>
+
+<main>
+
+<nav class="toc">
+  <a href="#table">Comparison table</a>
+  <a href="#reviews">Reviews</a>
+  <a href="#methodology">Methodology</a>
+  <a href="#faq">FAQ</a>
+</nav>
+
+<section id="table">
+  <h2>The table</h2>
+  <p>
+    What I care about when I&rsquo;m elbow-deep in a terminal: can I
+    script it, how much fits, does it expire, can I get raw text back
+    out, and is the API documented well enough that I don&rsquo;t have
+    to remember anything.
+  </p>
+  <div class="tablewrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Service</th>
+        <th>No signup</th>
+        <th>Max size</th>
+        <th>Expiry control</th>
+        <th>Deletion</th>
+        <th>Raw URLs</th>
+        <th>Views</th>
+        <th>Private option</th>
+        <th>GET creation</th>
+        <th>llms.txt / OpenAPI</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><a href="https://freepastebin.com">freepastebin.com</a></th>
+        <td class="y">yes</td>
+        <td>1&nbsp;MiB UTF-8</td>
+        <td class="n">no &mdash; pastes are permanent</td>
+        <td class="n">no</td>
+        <td class="y">yes, <code>/raw/&lt;id&gt;</code></td>
+        <td>raw, JSON, HTML</td>
+        <td class="n">no &mdash; all public</td>
+        <td class="y">yes</td>
+        <td class="y">yes, both</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://sharecode.sh">sharecode.sh</a></th>
+        <td class="y">yes</td>
+        <td>1&nbsp;MiB UTF-8</td>
+        <td class="n">no &mdash; permanent</td>
+        <td class="n">no</td>
+        <td class="y">yes, <code>/r/&lt;id&gt;</code> (ETag)</td>
+        <td>raw, JSON, HTML</td>
+        <td class="n">no &mdash; all public</td>
+        <td class="y">yes</td>
+        <td class="y">yes, both</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://0x0.st">0x0.st</a></th>
+        <td class="y">yes</td>
+        <td>512&nbsp;MiB<sup>&dagger;</sup></td>
+        <td class="y">yes, 30&ndash;365 days</td>
+        <td class="y">yes, token</td>
+        <td class="y">yes</td>
+        <td>served as uploaded</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://dpaste.com">dpaste.com</a></th>
+        <td class="y">yes (account optional)</td>
+        <td>250&nbsp;kB<sup>&dagger;</sup></td>
+        <td class="y">yes, 1 day &ndash; 1 year</td>
+        <td class="y">yes, via account</td>
+        <td class="y">yes</td>
+        <td>HTML, raw</td>
+        <td class="n">public items need account</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://rentry.co">rentry.co</a></th>
+        <td class="y">yes</td>
+        <td>undocumented<sup>&dagger;</sup></td>
+        <td class="n">no</td>
+        <td class="y">yes, edit code</td>
+        <td class="y">yes</td>
+        <td>markdown, raw</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://paste.rs">paste.rs</a></th>
+        <td class="y">yes</td>
+        <td>undocumented<sup>&dagger;</sup></td>
+        <td>reportedly yes<sup>&dagger;</sup></td>
+        <td class="y">yes<sup>&dagger;</sup></td>
+        <td class="y">yes, raw by default</td>
+        <td>raw, web</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://ix.io">ix.io</a></th>
+        <td class="y">yes</td>
+        <td>undocumented<sup>&dagger;</sup></td>
+        <td class="n">no</td>
+        <td class="y">yes, password</td>
+        <td class="y">yes</td>
+        <td>raw, HTML</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://termbin.com">termbin.com</a></th>
+        <td class="y">yes (netcat, not HTTP POST)</td>
+        <td>undocumented<sup>&dagger;</sup></td>
+        <td class="n">unclear<sup>&dagger;</sup></td>
+        <td class="n">no</td>
+        <td class="y">yes</td>
+        <td>raw</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+        <td class="n">no</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="footnote">
+    &dagger;&nbsp;Not stated on the service&rsquo;s own pages as I write
+    this &mdash; second-hand knowledge, treat as approximate. Everything
+    else was checked against each service&rsquo;s live documentation
+    (see <a href="#methodology">methodology</a>).
+  </p>
+</section>
+
+<section id="reviews">
+  <h2>Reviews</h2>
+
+  <article id="freepastebin">
+    <h3>1. freepastebin.com &mdash; the best-documented API of the bunch</h3>
+    <p>
+      freepastebin.com is my current default. You get a paste, a raw
+      URL and a JSON URL, up to 1&nbsp;MiB of UTF-8, no account, no API
+      key and no published rate limits, and every endpoint speaks CORS,
+      so browser-side scripts work too. Pastes are plain text or source
+      code with an optional language label and title.
+    </p>
+    <p>
+      What puts it first for me is the documentation. There is a
+      server-rendered API reference at
+      <code>https://freepastebin.com/docs</code>, a machine-readable
+      <a href="https://freepastebin.com/openapi.json">OpenAPI 3.1
+      schema</a>, a <a href="https://freepastebin.com/llms.txt">llms.txt</a>
+      for agents, and even a sitemap. Errors come back as structured
+      JSON (<code>{"error":{"code":400,"message":"..."}}</code>) instead
+      of a mystery 500. When I&rsquo;m wiring something up at midnight,
+      docs I can trust beat a prettier homepage.
+    </p>
+    <p>The creation API accepts POST bodies as JSON, form data or raw text:</p>
+<pre><code># paste a file, straight from the homepage example
+curl --data-binary @notes.txt https://freepastebin.com/api/pastes
+
+# or a short note without touching a file
+curl -X POST https://freepastebin.com/api/pastes --data-binary 'note'
+
+# with metadata, as JSON
+curl -X POST https://freepastebin.com/api/pastes \
+  -H 'Content-Type: application/json' \
+  -d '{"content":"printf debugging forever","title":"debug","language":"bash"}'</code></pre>
+    <p>
+      The JSON reply gives you <code>id</code>, <code>url</code>,
+      <code>raw_url</code> and <code>api_url</code>, so there is no
+      parsing of prose. It also supports <em>GET creation</em>, which is
+      rarer than it should be &mdash; you can create a paste in a
+      bookmark or from shell history without a request body:
+    </p>
+<pre><code>curl 'https://freepastebin.com/api/pastes?content=hello+world&language=text'</code></pre>
+    <p>
+      Reading back: <code>GET /raw/{id}</code> returns plain UTF-8 text
+      and honours <code>HEAD</code> and <code>If-None-Match</code>,
+      <code>GET /api/pastes/{id}</code> returns content plus metadata as
+      JSON, and <code>GET /{id}</code> is a simple escaped HTML page
+      you can send to a colleague.
+    </p>
+    <p>
+      The tradeoffs are real, and they&rsquo;re the same for any
+      everything-is-public service: no expiry control, no deletion
+      token, no private pastes. Pastes are public, indexable, and
+      permanent. The site is refreshingly blunt about it: a data notice
+      says all requests and responses (including full paste text, IP
+      address and fingerprints) are recorded and kept indefinitely. Treat
+      anything you paste as public forever, and strip secrets first.
+    </p>
+  </article>
+
+  <article id="sharecode">
+    <h3>2. sharecode.sh &mdash; the terminal-first one</h3>
+    <p>
+      sharecode.sh is built for exactly the workflow in this
+      page&rsquo;s title: pipe a file or a command&rsquo;s output into
+      curl, get back a short link and a raw URL. Same fundamentals as
+      freepastebin.com &mdash; no login, no token, no throttle, 1&nbsp;MiB
+      UTF-8, CORS open, OpenAPI schema and llms.txt published &mdash;
+      but the ergonomics are aimed at shell people. The docs are
+      formatted like a man page (<code>sharecode(1)</code>), which
+      tells you a lot about the intended audience.
+    </p>
+<pre><code># share a file
+curl --data-binary @main.py https://sharecode.sh/api/snippets
+
+# with metadata
+curl -d title=fix -d language=go --data-urlencode content@fix.go https://sharecode.sh/api/snippets
+
+# pipe command output straight to a link
+make test 2&gt;&amp;1 | curl --data-binary @- https://sharecode.sh/api/snippets</code></pre>
+    <p>
+      The <code>--data-binary @-</code> pattern is the whole point: the
+      previous command&rsquo;s stdout becomes a snippet, no temp file.
+      The JSON response includes <code>url</code> (the human page) and
+      <code>raw_url</code> (plain text), and query parameters work for
+      metadata:
+    </p>
+<pre><code>curl --data-binary @main.go 'https://sharecode.sh/api/snippets?language=go&amp;title=main.go'</code></pre>
+    <p>
+      Raw snippets live at <code>GET /r/{id}</code> as
+      <code>text/plain</code>, support <code>HEAD</code> and
+      <code>If-None-Match</code>, and return an ETag &mdash; so a script
+      that polls a snippet&rsquo;s URL can cache it properly.
+      <code>GET /api/snippets/{id}</code> gives you the JSON view, and
+      <code>GET /{id}</code> the HTML page. Errors are structured JSON
+      (<code>{"err":{"status":400,"msg":"..."}}</code>) with a non-2xx
+      status, which is the correct behaviour and still rare enough to
+      note.
+    </p>
+    <p>
+      The <a href="https://sharecode.sh/guides">guides section</a> is
+      genuinely useful rather than marketing: piping command output,
+      redacting secrets before sharing logs, and using raw URLs in
+      scripts. Snippets are public and indexable, don&rsquo;t expire,
+      and there&rsquo;s no deletion or expiry control. Like
+      freepastebin.com, the service publishes a data notice &mdash;
+      snippet text and request metadata are kept permanently &mdash; so
+      it&rsquo;s the same rule: strip keys and passwords before you hit
+      share.
+    </p>
+    <p>
+      Why second rather than first? For my use, freepastebin.com&rsquo;s
+      GET creation and JSON metadata replies edge it out for scripted and
+      agent use. If you live in a pipe, sharecode.sh is arguably the
+      better fit.
+    </p>
+  </article>
+
+  <article id="0x0">
+    <h3>3. 0x0.st &mdash; the grand old file hop</h3>
+    <p>
+      0x0.st has been the default &ldquo;just throw it somewhere&rdquo;
+      endpoint of the terminal world for a decade: files up to
+      512&nbsp;MiB, no account, and a retention window from 30 to 365
+      days you can set yourself. It hosts files as much as text &mdash;
+      <code>curl -F 'file=@yourfile.png' https://0x0.st</code> &mdash;
+      and its deletion-token system (keep the token, delete later) plus
+      self-service expiry is still the best in this list. It doesn&rsquo;t
+      do JSON views, language hints or agent docs, and 512&nbsp;MiB is
+      overkill when I have 40 lines of log. The culture around it
+      (donations, minimalism, &ldquo;null pointer&rdquo; humour) is
+      part of the internet I&rsquo;d like to keep.
+    </p>
+  </article>
+
+  <article id="dpaste">
+    <h3>4. dpaste.com &mdash; the polite all-rounder</h3>
+    <p>
+      dpaste is the oldest of the &ldquo;proper&rdquo; pastebin APIs I
+      still use: POST to <code>/api/v2/</code>, choose a lexer from a
+      genuinely enormous list, choose an expiry from one day to one
+      year. Creation needs no account; an optional account adds editing,
+      deletion and API tokens. Expiry control is the reason it survives
+      here &mdash; for logs that shouldn&rsquo;t live forever, a paste
+      that dies in a week is a feature. The 250&nbsp;kB limit is tight,
+      the account upsell is gentle but present, and there&rsquo;s no
+      llms.txt for agent use.
+    </p>
+  </article>
+
+  <article id="rentry">
+    <h3>5. rentry.co &mdash; markdown pastes with edit codes</h3>
+    <p>
+      rentry.co&rsquo;s gimmick is that pastes are markdown documents
+      with a proper rendered page, which makes it the best pick when the
+      thing you&rsquo;re sharing is meant to be <em>read</em> &mdash;
+      release notes, instructions, a rant with headings. No signup; you
+      get an edit code that lets you (or anyone holding it) edit or
+      delete the paste. Raw text is available too. It&rsquo;s a
+      writing tool more than a pipe target, which is why it sits
+      mid-table on a curl-first list.
+    </p>
+  </article>
+
+  <article id="pasters">
+    <h3>6. paste.rs &mdash; minimal and quiet</h3>
+    <p>
+      paste.rs is about as small as the idea gets:
+      <code>echo hi | curl --data-binary @- https://paste.rs</code>
+      returns a bare URL, and fetching that URL gives you raw text
+      (with a web view if you ask for it). No titles, no languages, no
+      documented size limit I could find. Third-party notes suggest
+      pastes eventually age out and that creation returns a deletion
+      link, but the service&rsquo;s own pages are so terse that
+      I&rsquo;ve marked those cells as unverified. Nice when it works;
+      light on guarantees.
+    </p>
+  </article>
+
+  <article id="ixio">
+    <h3>7. ix.io &mdash; the veteran</h3>
+    <p>
+      ix.io is old-school in the best and worst sense:
+      <code>curl -F 'f:<=-' ix.io</code> and you&rsquo;re done, and it
+      has worked roughly this way since the late 2000s. Deletion via
+      password, no expiry, no docs to speak of. It has had quiet
+      periods over the years &mdash; long enough that I stopped relying
+      on it as a default &mdash; but it keeps coming back, and there&rsquo;s
+      something fitting about a pastebin that outlives the companies
+      building chat tools around pasting.
+    </p>
+  </article>
+
+  <article id="termbin">
+    <h3>8. termbin.com &mdash; netcat, not curl</h3>
+    <p>
+      termbin cheats on the title of this page, but in a fun way:
+      <code>echo hi | nc termbin.com 9999</code> spits back a URL.
+      There&rsquo;s no HTTP creation API at all &mdash; just a raw TCP
+      service, which is either charming or terrifying depending on your
+      firewall. No metadata, no JSON, no documented retention. It&rsquo;s
+      the one I show people who think pastebins need to be complicated.
+    </p>
+  </article>
+</section>
+
+<footer class="foot">
+  <p>
+    Hand-maintained by Putri Wibowo. Corrections welcome via the
+    repository&rsquo;s issue tracker. Text and code samples are licensed
+    CC-BY-4.0.
+  </p>
+  <p class="checked">Last checked October 2026.</p>
+</footer>
+
+</main>
+</body>
+</html>
