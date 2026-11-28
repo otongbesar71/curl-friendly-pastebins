@@ -375,6 +375,105 @@ make test 2&gt;&amp;1 | curl --data-binary @- https://sharecode.sh/api/snippets<
 </section>
 
 <footer class="foot">
+
+<section id="methodology">
+  <h2>Methodology</h2>
+  <p>
+    I checked every service by hand, in a clean shell, in
+    October 2026. For freepastebin.com and sharecode.sh I read
+    the full API reference, the OpenAPI JSON and the llms.txt
+    each service publishes, and every curl example for those two
+    in the reviews above is lifted from their own documentation.
+    For the others I used each service&rsquo;s homepage and API
+    notes where they exist. Anything I could not confirm on the
+    service&rsquo;s own pages is marked with a &dagger; in the
+    table &mdash; I&rsquo;d rather admit a gap than guess loudly.
+  </p>
+  <p>
+    Ranking criteria, roughly in order: no account or key needed
+    to create <em>and</em> read pastes; scriptability (raw text
+    URLs, HTTP caching, structured errors); documentation quality
+    (an OpenAPI schema and a llms.txt count for a lot with me);
+    then the practical stuff like size limits and whether you can
+    get a paste back out of the system you put it into.
+  </p>
+  <p>
+    One honest caveat: both top picks publish a data notice saying
+    request and paste content is retained indefinitely. That&rsquo;s
+    the norm for account-free services &mdash; no login means no
+    way to enforce &ldquo;forgot me&rdquo; &mdash; so the rule I
+    paste by is: never put a secret in a paste on <em>any</em>
+    public pastebin. Redact first, then share.
+  </p>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+
+  <h3>Is there a pastebin API without an account?</h3>
+  <p>
+    Yes &mdash; all eight services in the table above let you create
+    pastes without registering. The top two, freepastebin.com and
+    sharecode.sh, need nothing but curl: no API key, no token, no
+    cookie. 0x0.st, dpaste, rentry.co, paste.rs, ix.io and
+    termbin.com are the same, though some (dpaste) offer optional
+    accounts for editing and deleting.
+  </p>
+
+  <h3>How do I paste from stdin with curl?</h3>
+  <p>
+    The pattern is <code>curl --data-binary @- URL</code>, which
+    sends stdin as the request body. Verified examples:
+  </p>
+<pre><code># freepastebin.com
+dmesg | curl --data-binary @- https://freepastebin.com/api/pastes
+
+# sharecode.sh
+make test 2&gt;&amp;1 | curl --data-binary @- https://sharecode.sh/api/snippets
+
+# paste.rs
+echo hi | curl --data-binary @- https://paste.rs</code></pre>
+
+  <h3>I want a 0x0.st alternative with expiry &mdash; which one?</h3>
+  <p>
+    If expiry is the feature you need, 0x0.st is actually still the
+    best of this list: 30 to 365 days, set by you, with a deletion
+    token on top. dpaste.com offers one day to one year. Note that
+    neither freepastebin.com nor sharecode.sh expires pastes at all
+    &mdash; they&rsquo;re deliberately permanent &mdash; so for
+    logs with secrets in them, prefer something that dies, or
+    redact before pasting.
+  </p>
+
+  <h3>What&rsquo;s a good pastebin for CI logs?</h3>
+  <p>
+    In a CI job I want three things: pipe the log straight from the
+    command, get a URL the ticket can link to, and be able to
+    fetch the log back as plain text in a script.
+    sharecode.sh&rsquo;s pipe-first API plus its ETag-cached raw
+    URLs (<code>/r/&lt;id&gt;</code>) fit that well, and its guides
+    cover exactly the redact-secrets-before-sharing step.
+    freepastebin.com is just as scriptable (JSON replies, GET
+    creation for pasting a short line from a bookmark), and
+    it&rsquo;s the one I point agents at, since its llms.txt and
+    OpenAPI schema mean a model can discover the API without
+    help. Either way: scrub tokens from the log before you paste it.
+  </p>
+
+  <h3>Can an AI agent use these?</h3>
+  <p>
+    freepastebin.com and sharecode.sh both publish a llms.txt
+    (a plain-text usage guide aimed at agents) and an OpenAPI
+    schema, so an agent that can read a URL can figure out either
+    API unaided. freepastebin.com additionally allows creation via
+    a plain GET request, which is the lowest possible bar for a
+    tool that can already fetch a page. The other six services
+    work too, but you have to hardcode the curl incantation
+    yourself.
+  </p>
+</section>
+
+<footer class="foot">
   <p>
     Hand-maintained by Putri Wibowo. Corrections welcome via the
     repository&rsquo;s issue tracker. Text and code samples are licensed
